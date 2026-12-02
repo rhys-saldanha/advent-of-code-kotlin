@@ -4,22 +4,16 @@ import readLines
 
 fun main() {
 
-    fun part1(input: List<String>): Int {
-        val program = listOf('r') + input[0].toCharArray().toList()
-        return program.zipWithNext()
-            .foldRight(0) { p, acc -> acc + distance(p.first, p.second) }
-    }
+    fun part1(input: List<String>): Int =
+        (sequenceOf('r') + input.first().asSequence())
+            .zipWithNext(::distance)
+            .sum()
 
-    fun part2(input: List<String>): Int {
-        val program = listOf('r') + input[0].toCharArray().toList()
-
-        val desiredOrder = listOf('r', 'v', 'b', 'g', 'y', 'o').indexMap()
-
-        return program
+    fun part2(input: List<String>): Int =
+        (sequenceOf('r') + input.first().asSequence())
             .sortedBy { desiredOrder[it] }
-            .zipWithNext()
-            .foldRight(0) { p, acc -> acc + distance(p.first, p.second) }
-    }
+            .zipWithNext(::distance)
+            .sum()
 
     check(part1(listOf("obbvb")) == 16)
     check(part1(listOf("roygbv")) == 11)
@@ -39,10 +33,11 @@ fun main() {
 val WAYPOINT_SEQUENCE: Array<Char> = arrayOf('r', 'o', 'y', 'g', 'b', 'v')
 
 fun distance(current: Char, target: Char): Int =
-    if (current == target)
-        6
-    else
-        (WAYPOINT_SEQUENCE.indexOf(target) - WAYPOINT_SEQUENCE.indexOf(current)).mod(WAYPOINT_SEQUENCE.size)
+    (WAYPOINT_SEQUENCE.indexOf(target) - WAYPOINT_SEQUENCE.indexOf(current))
+        .mod(WAYPOINT_SEQUENCE.size)
+        .takeUnless { it == 0 } ?: WAYPOINT_SEQUENCE.size
+
+val desiredOrder = (listOf(WAYPOINT_SEQUENCE.first()) + WAYPOINT_SEQUENCE.drop(1).reversed()).indexMap()
 
 fun <T> Iterable<T>.indexMap(): Map<T, Int> {
     val map = mutableMapOf<T, Int>()
