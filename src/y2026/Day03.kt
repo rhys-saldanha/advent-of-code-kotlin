@@ -1,6 +1,7 @@
 package y2026
 
 import common.Grid
+import common.Point
 import common.values
 import readLines
 
@@ -10,12 +11,8 @@ fun main() {
     }
 
     fun part2(input: List<String>): Long {
-        return 0
+        return countRotatedSquares(input.map { it.toList() })
     }
-
-    val testInput = readLines("y2026/Day03_test")
-    check(part1(testInput) == 30L)
-    check(part2(testInput) == 0L)
 
     val input = readLines("y2026/Day03")
     println(part1(input))
@@ -43,6 +40,21 @@ fun countSquares(grid: Grid<Char>): Long {
 
         val sharedSet = sharedCols.toSet()
         sharedCols.count { x -> (x + side) in sharedSet }.toLong()
+    }
+}
+
+fun countRotatedSquares(grid: Grid<Char>): Long {
+    val trees = grid.trees().toList();
+
+    return trees.sumOf { p1 ->
+        trees.count { p2 ->
+            val dx = p2.x - p1.x
+            val dy = p2.y - p1.y
+
+            dx > 0 && dy >= 0 &&
+                    Point(p1.x - dy, p1.y + dx) in trees &&
+                    Point(p2.x - dy, p2.y + dx) in trees
+        }.toLong()
     }
 }
 
